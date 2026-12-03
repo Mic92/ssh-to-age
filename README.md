@@ -69,8 +69,16 @@ key using the standard Ed25519-to-X25519 birational map (see
   the original SSH private key from an age key: SHA-512 is one-way, and the
   OpenSSH key file (seed, nonce-generation half of the hash, optional
   passphrase-based encryption) cannot be reconstructed from the X25519 scalar.
-- The age key does **not** grant SSH authentication — Ed25519 signing also
-  requires the raw seed, which is not recoverable from the age key.
+- The age key **does** grant SSH authentication. It is the Ed25519 signing
+  scalar, and the public key can be recomputed from it. The part of the seed
+  hash that is not recoverable is only used to derive deterministic nonces. A
+  signature made with a random nonce verifies just the same. Anyone holding
+  the age key can therefore log in wherever the SSH key is authorized and
+  forge any other signature of that key (git commits, `ssh-keygen -Y sign`,
+  SSH certificates if it is a CA key).
+
+Treat a derived age private key as equivalent to the SSH private key it was
+derived from. If either leaks, revoke and rotate both.
 
 ### Storing a derived age key on disk
 
@@ -78,9 +86,11 @@ A common pattern is using a passphrase-protected SSH key together with an
 unencrypted age key for `sops` / `sops-nix`. Be aware that:
 
 - An attacker with read access to the age key file can decrypt every secret
-  encrypted to the derived age public key. This bypasses the passphrase
-  protection of the SSH key *for decryption purposes*.
-- SSH authentication itself remains protected by the passphrase.
+  encrypted to the derived age public key.
+- The same attacker can authenticate as the SSH key, see above.
+
+The unencrypted age key thus bypasses the passphrase protection of the SSH
+key entirely, not only for decryption.
 
 If you want the age key to inherit the at-rest protection of your SSH key,
 do **not** derive it from that SSH key. Generate a dedicated age identity and
