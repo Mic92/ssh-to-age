@@ -1,4 +1,4 @@
-{ pkgs ? import <nixpkgs> {}, vendorHash ? "sha256-+izn1w8eQk3WXVFVhaKlMfTV/Qedu4xjQ9YQQVAs+x0=" }:
+{ pkgs ? import <nixpkgs> {}, vendorHash ? "sha256-TEgGVif81CjbGnEmIF40qlsACIiDm10/ObOny9cfnGo=" }:
 let
   fs = pkgs.lib.fileset;
   version = "1.3.0";
